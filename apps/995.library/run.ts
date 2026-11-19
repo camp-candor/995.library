@@ -287,14 +287,19 @@ const init = async () => {
             }
         }
 
-        // Discover & mount sibling fleet pivots across $FLEET_ROOT (e.g. Cauldron, Goblin Lore, Conductor)
-        try {
-            await LIBRARY.hunt('[Library action] Discover Fleet Pivots', {
-                startDir: import.meta.dirname,
-                registerMenus: true,
-            })
-        } catch {
-            // Fail-closed: continue with local pivots if fleet discovery encounters an error
+        // Discover & mount sibling fleet pivots across $FLEET_ROOT only when running in sovereign 995.library
+        const activeRepoName = path.basename(
+            path.resolve(import.meta.dirname, '../..'),
+        )
+        if (activeRepoName === '995.library') {
+            try {
+                await LIBRARY.hunt('[Library action] Discover Fleet Pivots', {
+                    startDir: import.meta.dirname,
+                    registerMenus: true,
+                })
+            } catch {
+                // Fail-closed: continue with local pivots if fleet discovery encounters an error
+            }
         }
 
         await LIBRARY.hunt(CONSOLE_ACTION_LIBRARY.UPDATE_CONSOLE, {

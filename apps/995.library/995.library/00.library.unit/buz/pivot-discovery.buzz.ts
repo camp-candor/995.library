@@ -144,6 +144,16 @@ export const scanFleetPivots = async (
 
   const discoveredMap = new Map<string, DiscoveredPivotBit>();
 
+  let repoRootDir = path.resolve(process.cwd());
+  while (
+    repoRootDir &&
+    repoRootDir !== path.dirname(repoRootDir) &&
+    !(fs.existsSync(path.join(repoRootDir, 'apps')) && fs.existsSync(path.join(repoRootDir, 'packages')))
+  ) {
+    repoRootDir = path.dirname(repoRootDir);
+  }
+  const isSovereignLibraryRepo = path.basename(repoRootDir) === '995.library';
+
   if (!cpy.isStandaloneMode && cpy.fleetRoot) {
     // 1. Classic multi-cluster paths (camp-candor-cauldron, 00.governance..05.delivery)
     candidateRoots.push({
@@ -182,8 +192,9 @@ export const scanFleetPivots = async (
       }
     }
 
-    // 2. Sibling repository cockpits directly under fleetRoot (e.g. 000.goblin-lore/apps/995.library/run.ts)
-    try {
+    // 2. Sibling repository cockpits directly under fleetRoot (only mounted in sovereign 995.library)
+    if (isSovereignLibraryRepo) {
+      try {
       const topEntries = fs
         .readdirSync(cpy.fleetRoot, { withFileTypes: true })
         .sort((a, b) => a.name.localeCompare(b.name));
@@ -220,8 +231,9 @@ export const scanFleetPivots = async (
           });
         }
       }
-    } catch {
-      // ignore unreadable fleetRoot
+      } catch {
+        // ignore unreadable fleetRoot
+      }
     }
   }
 
