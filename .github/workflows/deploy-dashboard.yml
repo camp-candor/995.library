@@ -44,7 +44,7 @@ jobs:
             - name: Install Protoc
               uses: arduino/setup-protoc@v3
               with:
-                  github-token: ${{ secrets.GITHUB_TOKEN }}
+                  repo-token: ${{ secrets.GITHUB_TOKEN }}
 
             - name: Setup Node
               uses: actions/setup-node@v6
